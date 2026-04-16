@@ -1,0 +1,481 @@
+MỤC LỤC
+
+DANH MỤC HÌNH ẢNH	ii
+CHƯƠNG 1: XÂY DỰNG CƠ SỞ DỮ LIỆU QUẢN LÝ GIẢI BÓNG RỔ CHUYÊN NGHIỆP	1
+1.1. Các yêu cầu về cơ sở dữ liệu	1
+1.1.2. Các dữ liệu cần được lưu trữ	1
+1.1.3. Các mối quan hệ	2
+1.1.4. Các ràng buộc	2
+1.1.5. Hướng xây dựng	2
+1.2. Lược đồ E-R của hệ CSDL	3
+1.2.1. Lược đồ E-R	3
+1.2.2. Mô tả lược đồ E-R	4
+1.3. Lược đồ quan hệ, phụ thuộc hàm	7
+1.3.1. Lược đồ quan hệ mức logic	7
+1.3.2. Phụ thuộc hàm và chuẩn hóa	9
+1.3.3.  Lược đồ CSDL ở mức logic	12
+1.3.4. Lệnh xây dựng đủ các bảng, ràng buộc sau khi chuẩn hóa	13
+CHƯƠNG 2: TRIỂN KHAI CƠ SỞ DỮ LIỆU TRÊN ỨNG DỤNG	21
+
+ 
+DANH MỤC HÌNH ẢNH
+
+Hình 1. 1: Mô hình quan hệ thực thể ER	4
+Hình 1. 2: Lược đồ quan hệ mức logic	7
+Hình 1. 3:Lược đồ CSDL mức logic	13
+ 
+CHƯƠNG 1: XÂY DỰNG CƠ SỞ DỮ LIỆU QUẢN LÝ GIẢI BÓNG RỔ CHUYÊN NGHIỆP
+1.1. Các yêu cầu về cơ sở dữ liệu
+1.1.1. Các yêu cầu
+•	Thông tin cơ bản về cầu thủ, đội bóng, trọng tài, trận đấu, địa điểm thi đấu, vòng đấu.
+•	Các cầu thủ trong một đội bóng phải có số áo khác nhau, nhưng các cầu thủ thuộc các đội khác nhau có cùng số áo. Số áo của một cầu thủ phải nằm trong khoảng từ 0 đến 99.
+•	Một đội bóng có tối đa 30 cầu thủ. Mỗi cầu thủ chỉ được thi đấu cho một đội.
+•	Một đội bóng thi đấu với một đội bóng khác không quá 4 lần.
+•	Một trận đấu cần lưu các thông tin về đội nhà, đội khách, địa điểm thi đấu, thời gian thi đấu, kết quả (tỉ số điểm, tỉ số lỗi), số khán giả, trọng tài. Một trận đấu có 6 trọng tài, trong đó có 4 trọng tài chính và 2 trọng tài bàn. Một trọng tài chỉ được điều khiển tối đa 1 trận đấu trong mỗi vòng đấu.
+•	Mỗi đội bóng được phép cho thi đấu tối đa 12 cầu thủ trong một trận. Nói cách khác, danh sách cầu thủ thi đấu của mỗi trận cần phải được lưu lại. Thông tin về số điểm và số lỗi mà mỗi cầu thủ ghi được / mắc phải trong mỗi trận cũng phải được lưu lại. Tổng số điểm và tổng số lỗi của tất cả các cầu thủ trong đội phải bằng với số điểm và số lỗi mà đội đó ghi được trong mỗi trận.
+•	Một vòng đấu có nhiều trận đấu diễn ra. Một mùa giải có tối đa 40 vòng đấu.
+1.1.2. Các dữ liệu cần được lưu trữ
+•	Cầu thủ: các thông tin cơ bản bao gồm tên, số áo, tuổi.
+•	Đội bóng: tên đội và các cầu thủ của đội.
+•	Trọng tài: các thông tin cơ bản bao gồm tên và loại trọng tài (chính, bàn).
+•	Trận đấu: các thông tin về đội nhà, đội khách, địa điểm thi đấu, thời gian thi đấu, kết quả (tỉ số điểm, tỉ số lỗi), số khán giả, trọng tài.
+•	Đội hình thi đấu: thông tin về các cầu thủ thi đấu trong một trận đấu, có thể là số áo các cầu thủ trong đội và số bàn ghi được, số lỗi mắc phải.
+•	Vòng đấu: thông tin về một vòng đấu, bao gồm các trận đấu diễn ra trong vòng đấu đó.
+•	Giải đấu: thông tin về một mùa giải, bao gồm tên mùa giải và các vòng đấu trong mùa giải đó.
+1.1.3. Các mối quan hệ
+•	Cầu thủ và đội bóng: một đội bóng có thể có nhiều cầu thủ, mỗi cầu thủ chỉ được thi đấu cho một đội bóng.
+•	Cầu thủ và cầu thủ: các cầu thủ trong cùng một đội bóng phải có số áo khác nhau, các cầu thủ khác đội bóng có thể có cùng số áo.
+•	Trận đấu và trọng tài: một trận đấu phải được nhiều trọng tài điều khiển.
+•	Trận đấu và đội hình thi đấu: một trận đấu sẽ gồm 2 đội hình thi đấu của đội nhà và đội khách.
+•	Đội hình thi đấu và đội bóng: một đội bóng có thể có nhiều đội hình thi đấu cho các trận khác nhau.
+•	Đội hình thi đấu và cầu thủ: một đội hình thi đấu bao gồm nhiều cầu thủ, một cầu thủ có thể nằm trong nhiều đội hình thi đấu.
+•	Vòng đấu và trận đấu: một vòng đấu có thể có nhiều trận đấu, mỗi trận đấu chỉ thuộc một vòng đấu.
+•	Vòng đấu và giải đấu: một mùa giải có thể có nhiều vòng đấu thuộc mùa giải đó.
+1.1.4. Các ràng buộc
+•	Số áo cầu thủ phải nằm trong khoảng 0 đến 99.
+•	Mỗi đội bóng có tối đa 30 cầu thủ.
+•	Một đội bóng thi đấu với đội bóng khác không quá 4 lần.
+•	Một trận đấu sẽ do 6 trọng tài điều khiển, bao gồm 4 trọng tài chính và 2 trọng tài bàn.
+•	Một đội bóng được cho phép thi đấu tối đa 12 cầu thủ trong một trận.
+•	Một mùa giải có tối đa 40 vòng đấu.
+1.1.5. Hướng xây dựng
+	Các thông tin cần sẽ được lưu trữ dưới dạng các bảng trong hệ quản trị cơ sở dữ liệu SQL, các mối quan hệ sẽ được biểu diễn bằng cách xây dựng các tập khoá chính, khoá ngoại tương ứng, và các ràng buộc sẽ được kiểm tra bằng cách xây dựng các TRIGGER để kiểm tra tính đúng đắn của dữ liệu.
+1.2. Lược đồ E-R của hệ CSDL
+1.2.1. Lược đồ E-R
+Mô hình quan hệ thực thể ER, các thành phần chính của mô hình gồm:  
+•	Tập thực thể bao gồm 3 loại: thực thể mạnh (gọi tắt là thực thể) được biểu diễn hình nét đơn, thực thể yếu sử dụng hình chữ nhật nét đôi, và thực thể liên kết được thể hiện qua hình thoi bao quanh bởi hình chữ nhật. 
+	Thực thể mạnh là thực thể có khóa chính riêng và tồn tại độc lập. Mỗi thực thể có khả năng tồn tại và được định danh duy nhất bằng cách sử dụng khóa chính của nó. Thực thể mạnh đại diện cho các đối tượng trong thế giới thực có tính riêng biệt và quan trọng trong việc mô hình hóa dữ liệu.
+	Thực thể yếu là thực thể không thể tồn tại một cách độc lập mà phụ thuộc vào thực thể khác. Thực thể yếu không có khóa chính duy nhất mà nó có thể sử dụng để xác định tính duy nhất của nó.
+	Thực thể liên kết đại diện cho sự kết hợp hoặc liên kết của các thực thể khác nhau. Thực thể liên kết là một thực thể được sử dụng để biểu diễn một quan hệ M:N (Many-to-Many) giữa các thực thể khác nhau. Thực thể liên kết được tạo ra để lưu trữ thông tin về mối quan hệ giữa các thực thể tham gia trong quan hệ M:N. Thực thể liên kết thường có các thuộc tính riêng biệt, phụ thuộc vào yêu cầu của quan hệ M:N mà nó biểu diễn.
+•	Thuộc tính đơn trị được biểu diễn bởi hình oval nét đơn. Thuộc tính là một tính chất riêng biệt của một đối tượng cần được lưu trữ trong CSDL để phục vụ cho việc khai thác dữ liệu về đối tượng
+•	Quan hệ: Quan hệ là một liên kết hoặc mối quan hệ giữa các thực thể. Nó biểu thị mối liên hệ, sự tương tác hoặc sự phụ thuộc giữa các thực thể khác nhau. Mối quan hệ được biểu diễn bởi hình thoi.
+•	Khóa chính là một hoặc nhiều thuộc tính của một thực thể, được sử dụng để duy nhất xác định mỗi bản ghi trong bảng. Khóa chính đảm bảo tính duy nhất và khả năng tìm kiếm nhanh của các bản ghi. Một bảng có thể có một khóa chính duy nhất, và không thể có các giá trị trùng lặp trong khóa chính. Khóa chính kết hợp (Composite Primary Key) là một loại khóa chính trong mô hình quan hệ, được tạo bởi sự kết hợp của hai hoặc nhiều thuộc tính để xác định tính duy nhất của mỗi bản ghi trong bảng.
+•	Khóa ngoại (Foreign Key) Một thuộc tính được gọi là khóa ngoại nếu nó là thuộc tính của một lược đồ quan hệ này nhưng lại là khóa chính của lược đồ quan hệ khác.
+ 
+Hình 1. 1: Mô hình quan hệ thực thể ER
+1.2.2. Mô tả lược đồ E-R
+Lựa chọn thực thể
+Nhận xét các thực thể:
+-	Cầu thủ chỉ tồn tại khi có đội bóng
+-	Vòng đấu chỉ tồn tại khi giải đấu tồn tại.
+-	Trận đấu chỉ tồn tại khi vòng đấu tồn tại.
+-	Đội hình thi đấu chỉ tồn tại khi trận đấu đó tồn tại và đội bóng của đội hình đó tồn tại.
+Do đó, xây dựng các thực thể này là những thực thể yếu phụ thuộc vào những thực thể tương ứng.
+	Biểu diễn mối quan hệ
+	Những mối quan hệ 1:N được biểu diễn trực tiếp trên Hình 1.1. Những mối quan hệ M:N cần được biểu diễn qua những thực thể liên thể liên kết giữa 2 bên của mối quan hệ, với 2 bên của mối quan hệ hình thành mối quan hệ 1:N với thực thể liên kết mới này.
+Mô tả chi tiết
+Hình 1.1 thể hiện mô hình quan hệ thực thể ER bao gồm:
+	Các thực thể và thuộc tính:
+-	CauThu: biểu diễn thông tin về một cầu thủ, bao gồm các thuộc tính (so_ao, ten, tuoi), trong đó so_ao là khóa chính.
+-	DoiBong: biểu diễn thông tin về một đội bóng, bao gồm các thuộc tính (ID_doi, ten_doi), trong đó, ID_doi là khóa chính.
+-	TranDau: biểu diễn thông tin về một trận đấu, bao gồm các thuộc tính (ID_tran, doi_nha, doi_khach, dia_diem, loi_doi_khach, loi_doi_nha, diem_doi_khach, diem_doi_nha, thoi_gian, so_khan_gia), trong đó ID_tran là khóa chính. 
+-	GiaiDau: biểu diễn thông tin về một giải đấu, bao gồm các thuộc tính (ID_giai, ten_giai), trong đó ID_giai là khóa chính. 
+-	VongDau: biểu diễn thông tin về một vòng đấu, bao gồm các thuộc tính (vong_so), trong đó, vong_so là khóa chính. 
+-	TrongTai: biểu diễn thông tin về một trọng tài, bao gồm các thuộc tính (ID_trong_tai, ten_trong_tai, loai_trong_tai), trong đó ID_trong_tai là khóa chính. 
+-	DoiHinhThiDau: biểu diễn thông tin về một đội hình thi đấu của một đội bóng trong một trận đấu, bao gồm các thuộc tính (ID_tran, ID_doi), trong đó khóa chính bao gồm ID_tran, ID_doi. 
+-	ThamGiaThiDau: thực thể liên kết biểu diễn mối quan hệ giữa cầu thủ với đội hình thi đấu, bao gồm các thuộc tính (vi_tri, so_ban, so_loi).
+-	DieuKhienTranDau: thực thể liên kết biểu diễn mối quan hệ giữa trọng tài với trận đấu.
+	Các mối quan hệ:
+-	DoiBong và CauThu: 1:N do mối quan hệ ta rút ra giữa cầu thủ với đội bóng.
+-	GiaiDau và VongDau: 1:N do mối quan hệ ta rút ra giữa giải đấu và vòng đấu.
+-	VongDau và TranDau: 1:N do mối quan hệ ta rút ra giữa vòng đấu và trận đấu.
+-	DoiBong và TranDau: M:N do mối quan hệ giữa đội bóng và trận đấu.
+-	TrongTai và TranDau: M:N do mối quan hệ giữa trận đấu và trọng tài, được biểu diễn qua thực thể liên kết DieuKhienTranDau.
+-	CauThu và DoiHinhThiDau: M:N do mối quan hệ giữa cầu thủ và đội hình thi đấu, biểu diễn quan thực thể liên kết ThamGiaThiDau.
+1.3. Lược đồ quan hệ, phụ thuộc hàm
+1.3.1. Lược đồ quan hệ mức logic
+ 
+Hình 1. 2: Lược đồ quan hệ mức logic
+Hình 1.2 thể hiện sơ đồ logic của cơ sở dữ liệu dựa trên Lược đồ ER trong Hình 1.1. Dựa trên các mối quan hệ các thực thể mà có các lược đồ quan hệ sau:
+DoiBong(, ID_doi , ten_doi)
+•	ID_doi là khóa chính
+GiaiDau(ID_giai , ten_giai)
+•	ID_giai là khóa chính
+CauThu(so_ao, ID_doi*, ten, tuoi)
+•	Khóa chính kết hợp bao gồm (so_ao, ID_doi)
+	ID_doi là khóa ngoại tham chiếu đến khóa chính của DoiBong
+TrongTai(ID_trong_tai, loai_trong_tai, ten_trong_tai)
+•	ID_trong_tai là khóa chính
+GiaiDau(ID_giai, ten_giai)
+•	ID_giai là khóa chính
+VongDau(vong_so, ID_giai*)
+•	Khóa chính kết hợp bao gồm (vong_so, ID_giai)
+	ID_giai trong bảng VongDau là khóa ngoại tham chiếu đến thuộc tính ID_giai trong bảng GiaiDau
+TranDau(ID_tran, vong_so*, ID_giai*, so_khan_gia, doi_nha, doi_khach, loi_doi_khach, loi_doi_nha, diem_doi_nha, diem_doi_khach, dia_diem, thoi_gian) 
+•	Khóa chính kết hợp gồm (ID_tran, vong_so)
+	vong_so là khóa ngoại tham chiếu đến 
+•	Khóa ngoại là ID_giai tham chiếu đến khóa chính ID_giai trong VongDau
+DoiHinhThiDau(ID_doi*, ID_tran*) 
+•	Khóa chính kết hợp gồm (ID_doi, ID_tran)
+	ID_doi trong bảng DoiHinhThiDau là khóa ngoại tham chiếu đến thuộc tính ID_doi trong bảng DoiBong
+	ID_tran trong bảng DoiHinhThiDau là khóa ngoại tham chiếu đến thuộc tính ID_tran trong bảng TranDau
+DieuKhienTranDau (ID_tran*, ID_trong_tai*, vong_so*)
+•	Khóa chính kết hợp gồm (ID_tran, ID_trong_tai, vong_so)
+	(ID_tran, vong_so) trong bảng DieuKhienTranDau là khóa ngoại tham chiếu đến khóa chính (ID_tran, vong_so) của bảng TranDau
+	ID_trong_tai là khóa ngoại tham chiếu đến khóa chính ID_trong_tai trong bảng TrongTai
+ThamGiaThiDau(ID_tran*, ID_doi*, so_ao,* vi_tri, so_ban, so_loi)
+•	Khóa chính kết hợp gồm (ID_tran, ID_doi, so_ao)
+	(ID_tran, ID_doi) trong bảng ThamGiaThiDau là khóa ngoại tham chiếu đến khóa chính (ID_tran, ID_doi) của DoiHinhThiDau
+	so_ao trong bảng ThamGiaThiDau là khóa ngoại tham chiếu đến so_ao cua CauThu
+1.3.2. Phụ thuộc hàm và chuẩn hóa 
+1.3.2.1. Định nghĩa
+Phụ thuộc hàm (functional dependency) miêu tả một mối quan hệ giữa các thuộc tính trong một bảng dữ liệu. Phụ thuộc hàm xảy ra khi giá trị của một tập hợp thuộc tính (gọi là thuộc tính phụ thuộc) xác định duy nhất giá trị của một tập hợp thuộc tính khác (gọi là thuộc tính bị phụ thuộc).
+1NF (First Normal Form): Một bảng được coi là tuân thủ 1NF khi mọi ô dữ liệu trong bảng đều chứa giá trị nguyên thuỷ và không có giá trị lặp lại. Nó yêu cầu rằng mỗi ô dữ liệu chỉ chứa một giá trị và không chứa các tập hợp hay mảng của giá trị.
+2NF (Second Normal Form): Một bảng được coi là tuân thủ 2NF khi nó tuân thủ 1NF và mọi thuộc tính không khóa phụ thuộc hoàn toàn vào khóa chính của bảng. Điều này đảm bảo rằng không có sự phụ thuộc hàm xảy ra trong các cột thuộc tính không khóa.
+3NF (Third Normal Form): Một bảng được coi là tuân thủ 3NF khi nó tuân thủ 2NF và mọi thuộc tính không khóa không phụ thuộc vào nhau. Nghĩa là, không có sự phụ thuộc hàm giữa các cột thuộc tính không khóa.
+BCNF (Boyce-Codd Normal Form): Một bảng được coi là tuân thủ BCNF khi nó tuân thủ 3NF và mọi sự phụ thuộc hàm phi tập trung của bảng đều phụ thuộc vào khóa chính. Điều này đảm bảo rằng không có sự phụ thuộc hàm phi tập trung xảy ra trong bảng.
+1.3.2.2. Xây dựng  phụ thuộc hàm và chuẩn hóa từng lược đồ quan hệ
+DoiBong(ID_doi, ten_doi)
+-	Phụ thuộc hàm:
++	ID_doi → ten_doi
+-	Chuẩn hoá:
++	Lược đồ đã ở dạng chuẩn 1NF.
++	Lược đồ đã ở dạng chuẩn 2NF.
++	Lược đồ đã ở dạng chuẩn 3NF.
++	Lược đồ đã ở dạng chuẩn BCNF.
+CauThu(so_ao, ID_doi*, ten, tuoi)
+khoá ngoại ID_doi đề cập Doi(ID_doi)
+-	Phụ thuộc hàm:
++	{so_ao, ID_doi} → ten
++	{so_ao, ID_doi} → tuoi
+-	Chuẩn hoá:
++	Lược đồ đã ở dạng chuẩn 1NF.
++	Lược đồ đã ở dạng chuẩn 2NF.
++	Lược đồ đã ở dạng chuẩn 3NF.
++	Lược đồ đã ở dạng chuẩn BCNF.
+GiaiDau(ID_giai, ten_giai)
+-	Phụ thuộc hàm:
++	ID_giai → ten_giai
+-	Chuẩn hoá:
++	Lược đồ đã ở dạng chuẩn 1NF.
++	Lược đồ đã ở dạng chuẩn 2NF.
++	Lược đồ đã ở dạng chuẩn 3NF.
++	Lược đồ đã ở dạng chuẩn BCNF.
+TrongTai(ID_trong_tai, ten_trong_tai, loai_trong_tai)
+-	Phụ thuộc hàm:
++	ID_trong_tai → ten_trong_tai
++	ID_trong_tai → loai_trong_tai
+-	Chuẩn hoá:
++	Lược đồ đã ở dạng chuẩn 1NF.
++	Lược đồ đã ở dạng chuẩn 2NF.
++	Lược đồ đã ở dạng chuẩn 3NF.
++	Lược đồ đã ở dạng chuẩn BCNF.
+VongDau(so_vong, ID_giai*)
+khoá ngoại ID_giai đề cập GiaiDau(ID_giai)
+-	Phụ thuộc hàm:
++	{so_vong, ID_giai} → VongDau
+-	Chuẩn hoá:
++	Lược đồ đã ở dạng chuẩn 1NF.
++	Lược đồ đã ở dạng chuẩn 2NF.
++	Lược đồ đã ở dạng chuẩn 3NF.
++	Lược đồ đã ở dạng chuẩn BCNF.
+TranDau(ID_tran, vong_so*, ID_giai*, doi_nha, doi_khach, dia_diem, thoi_gian, so_khan_gia, diem_doi_nha, diem_doi_khach, loi_doi_nha, loi_doi_khach)
+khoá ngoại ID_giai đề cập VongDau(ID_giai)
+khoá ngoại vong_so đề cập VongDau(vong_so)
+khoá ngoại doi_nha đề cập DoiBong(ID_doi)
+khoá ngoại doi_khach đề cập DoiBong(ID_doi)
+-	Phụ thuộc hàm:
++	{ID_tran, ID_giai*, vong_so*} → doi_nha
++	{ID_tran, ID_giai*, vong_so*} → doi khach
++	{ID_tran, ID_giai*, vong_so*} → dia_diem
++	{ID_tran, ID_giai*, vong_so*} → thoi_gian
++	{ID_tran, ID_giai*, vong_so*} → so_khan_gia
++	{ID_tran, ID_giai*, vong_so*} → diem_doi_nha
++	{ID_tran, ID_giai*, vong_so*} → diem_doi_khac
++	{ID_tran, ID_giai*, vong_so*} → loi_doi_nha
++	{ID_tran, ID_giai*, vong_so*} → loi_doi_khach
+-	Chuẩn hoá:
++	Lược đồ đã ở dạng chuẩn 1NF.
++	Lược đồ đã ở dạng chuẩn 2NF.
++	Lược đồ đã ở dạng chuẩn 3NF.
++	Lược đồ đã ở dạng chuẩn BCNF.
+DoiHinhThiDau(ID_doi*, ID_tran*)
+khoá ngoại ID_doi đề cập DoiBong(ID_doi)
+khoá ngoại ID_tran đề cập TranDau(ID_tran)
+-	Phụ thuộc hàm:
++	{ID_doi, ID_tran} → DoiHinhThiDau.
+-	Chuẩn hoá:
++	Lược đồ đã ở dạng chuẩn 1NF.
++	Lược đồ đã ở dạng chuẩn 2NF.
++	Lược đồ đã ở dạng chuẩn 3NF.
++	Lược đồ đã ở dạng chuẩn BCNF.
+1.3.3.  Lược đồ CSDL ở mức logic
+Từ việc chuẩn hóa cơ sở dữ liệu thì lược đồ CSDL ở mức logic được xây dựng theo hình 1.3
+ 
+
+Hình 1. 3:Lược đồ CSDL mức logic
+1.3.4. Lệnh xây dựng đủ các bảng, ràng buộc sau khi chuẩn hóa
+create database football_management;
+use football_management;
+--------------------------------------------------------------------------------
+create table if not exists DoiBong(
+    ID_doi int(11) NOT NULL UNIQUE,
+    ten_doi varchar(30) NOT NULL UNIQUE,
+    PRIMARY KEY (ID_doi)
+);
+--------------------------------------------------------------------------------
+create table if not exists CauThu(
+    so_ao int(11) NOT NULL,
+    ID_doi int(11) NOT NULL,
+    ten varchar(30) NOT NULL,
+    tuoi int(11) NOT NULL,
+    PRIMARY KEY (so_ao, ID_doi),
+    constraint fk_CauThu_DoiBong FOREIGN KEY (ID_doi) references DoiBong (ID_doi) on delete restrict on update cascade
+);
+--------------------------------------------------------------------------------
+create table if not exists TranDau(
+    ID_tran int(11) NOT NULL UNIQUE,
+    ID_giai int(11) NOT NULL,
+    doi_nha varchar(30) NOT NULL,
+    doi_khach varchar(30) NOT NULL,
+    vong_so int(11) NOT NULL,
+    dia_diem varchar(30) NOT NULL,
+    thoi_gian datetime NOT NULL,
+    so_khan_gia int(11) NOT NULL,
+    diem_doi_nha int(11) NOT NULL,
+    diem_doi_khach int(11) NOT NULL,
+    loi_doi_nha int(11) NOT NULL,
+    loi_doi_khach int(11) NOT NULL,
+    PRIMARY KEY (ID_tran, vong_so, ID_giai)
+);
+--------------------------------------------------------------------------------
+create table if not exists GiaiDau(
+    ID_giai int(11) NOT NULL UNIQUE,
+    ten_giai varchar(11) NOT NULL UNIQUE,
+    PRIMARY KEY (ID_giai)
+);
+-------------------------------------------------------------------------------
+create table if not exists TrongTai(
+    ID_trong_tai int(11) NOT NULL UNIQUE,
+    ten_trong_tai int(11) NOT NULL,
+    loai_trong_tai varchar(30) NOT NULL,
+    PRIMARY KEY (ID_trong_tai)
+);
+--------------------------------------------------------------------------------
+create table if not exists DoiHinhThiDau(
+    ID_doi int(11) NOT NULL,
+    ID_tran int(11) NOT NULL,
+    PRIMARY KEY (ID_doi, ID_tran),
+    constraint fk_DoiHinhThiDau_DoiBong FOREIGN KEY (ID_doi) references DoiBong (ID_doi),
+    constraint fk_DoiHinhThiDau_TranDau FOREIGN KEY (ID_tran) references TranDau (ID_tran)
+);
+---------------------------------------------------------------------------------
+create table if not exists VongDau(
+    vong_so int(11) NOT NULL,
+    ID_giai int NOT NULL,
+    PRIMARY KEY (vong_so, ID_giai),
+    constraint fk_VongDau_GiaiDau FOREIGN KEY (ID_giai) references GiaiDau (ID_giai)
+);
+
+--------------------------------------------------------------------------------
+alter table
+    TranDau
+add
+    constraint fk_VongDau_TranDau foreign key (vong_so, ID_giai) references VongDau (vong_so, ID_giai);
+-------------------------------------------------------------------------------
+create table if not exists DieuKhienTranDau(
+    ID_tran int(11) not null,
+    ID_trong_tai int(11) not null,
+    vong_so int(11) not null,
+    ID_giai int not null,
+    primary key (ID_tran, ID_trong_tai, vong_so, ID_giai),
+    constraint fk_DKTD_TranDau foreign key (ID_tran, vong_so, ID_giai) references TranDau (ID_tran, vong_so, ID_giai),
+    constraint fk_DKTD_TrongTai foreign key (ID_trong_tai) references TrongTai (ID_trong_tai),
+);
+-----------------------------------------------------------------------------
+create table if not exists ThamGiaThiDau(
+    ID_tran int(11) not null,
+    ID_doi int(11) not null,
+    so_ao int(11) not null,
+    vi_tri varchar(30) not null,
+    so_ban int(11) not null,
+    so_loi int(11) not null,
+    primary key (ID_tran, ID_doi, so_ao),
+    constraint fk_TGTD_TranDau foreign key (ID_tran) references TranDau (ID_tran),
+    constraint fk_TGTD_DoiHinh foreign key (ID_doi, ID_tran) references DoiHinhThiDau (ID_doi, ID_tran),
+    constraint fk_TGTD_CauThu foreign key (so_ao) references CauThu (so_ao)
+);
+-----------------------------------------------------------------------------
+DELIMITER $
+CREATE TRIGGER cauthu_AFTER_INSERT
+AFTER
+INSERT
+    ON cauthu FOR EACH ROW 
+BEGIN 
+declare CauThu_count INT;
+select
+    count(*) INTO CauThu_count
+from
+    CauThu
+where
+    ID_doi = NEW.ID_doi;
+
+if CauThu_count > 30 then signal sqlstate '45000'
+set
+    message_text = "Mot doi bong co toi da 30 cau thu!";
+end if;
+if (
+    SELECT
+        NEW.so_ao
+    from
+        CauThu
+) not between 0
+and 99 then signal sqlstate '46000'
+set
+    message_text = "So ao cau thu phai o trong khoang tu 0 den 99!";
+end if;
+END$ 
+DELIMITER ;
+-----------------------------------------------------------------------------------
+DELIMITER $ 
+create trigger `vongdau_AFTER_INSERT`
+after
+insert
+    on `vongdau` for each row begin declare VongDau_count INT;
+select
+    count(*) INTO VongDau_count
+from
+    VongDau
+where
+    ID_giai = NEW.ID_giai;
+if VongDau_count > 40 then signal sqlstate '47000'
+set
+    message_text = "Mot giai dau co toi da 40 vong dau!";
+end if;
+if (
+    NEW.vong_so not between 1
+    and 40
+) then signal sqlstate '48000'
+set
+    message_text = "Vong dau khong hop le!";
+end if;
+END$ 
+DELIMITER ;
+---------------------------------------------------------------------------
+alter table
+    TrongTai
+add
+    constraint Check_TrongTai_type check (loai_trong_tai IN ('chinh', 'ban'));
+--------------------------------------------------------------------------
+DELIMITER $
+create trigger `DKTD_AFTER_INSERT`
+after
+insert
+    on `dieukhientrandau` for each row begin 
+declare trong_tai_count INT;
+declare loai_trong_tai varchar(30);
+select
+    count(*) INTO trong_tai_count
+from
+    DieuKhienTranDau
+where
+    ID_tran = new.ID_tran;
+select
+    tt.loai_trong_tai INTO loai_trong_tai
+FROM
+    TrongTai tt
+WHERE
+    TT.ID_trong_tai = NEW.ID_trong_tai;
+if (loai_trong_tai = 'chinh') then if trong_tai_count > 4 then signal sqlstate '49000'
+set
+    message_text = "Toi da 4 trong tai chinh moi tran!";
+end if;
+end if;
+if (loai_trong_tai = 'ban') then if trong_tai_count > 2 then signal sqlstate '50000'
+set
+    message_text = "Toi da 2 trong tai ban moi tran!";
+end if;
+end if;
+END$
+DELIMITER ;
+----------------------------------------------------------------------------
+DELIMITER $ 
+create trigger `no_duplicates`
+after
+insert
+    on `dieukhientrandau` for each row begin declare id_tt_cnt int;
+
+select
+    count(*) into id_tt_cnt
+from
+    DieuKhienTranDau d1
+    join TranDau d2 on d1.ID_trong_tai = d2.vong_so
+where
+    d2.vong_so = new.vong_so;
+
+if id_tt_cnt > 1 then signal sqlstate '51000'
+set
+    message_text = 'Moi trong tai chi duoc dieu khien 1 tran dau trong 1 vong dau';
+end if;
+end$
+DELIMITER ;
+---------------------------------------------------------------------------
+DELIMITER $ 
+create trigger `gioi_han_so_lan_dau`
+after
+insert
+    on `trandau` for each row begin declare count_fc int;
+select
+    count(*) into count_fc
+from
+    TranDau
+where
+    doi_nha = new.doi_nha
+    and doi_khach = new.doi_khach;
+if id_tt_cnt > 4 then signal sqlstate '52000'
+set
+    message_text = 'Moi trong tai chi duoc dieu khien 1 tran dau trong 1 vong dau';
+end if;
+end$ 
+DELIMITER ;
+------------------------------------------------------------------------------
+DELIMITER $ 
+create trigger `gioi_han_cau_thu`
+after
+insert
+    on `thamgiathidau` for each row begin declare count_player int;
+select
+    count(*) into count_player
+from
+    ThamGiaThiDau
+where
+    ID_tran = ID_tran
+    and ID_doi = new.ID_doi;
+if count_player > 12 then signal sqlstate '53000'
+set
+    message_text = 'Moi tran dau chi duoc phep co toi da 12 cau thu moi doi';
+end if;
+end$ 
+DELIMITER ;
+ 
+CHƯƠNG 2: TRIỂN KHAI CƠ SỞ DỮ LIỆU TRÊN ỨNG DỤNG
+Thực hiện các chức năng trên ứng dụng
+ 
+ 
+ 
+ 
+
+ 
+
+ 
+

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="page-title">Chi tiết phim — PhimHay.VN</title>
+  <meta name="description" content="Thông tin chi tiết phim tại PhimHay.VN">
+  <link rel="stylesheet" href="css/style.css?v=1.6">
+  <style>
+    .cast-list { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 8px; }
+    .cast-card {
+      flex: 0 0 90px; text-align: center; cursor: pointer; transition: var(--transition);
+    }
+    .cast-card:hover { transform: translateY(-4px); }
+    .cast-avatar {
+      width: 80px; height: 80px; border-radius: 50%;
+      object-fit: cover; margin: 0 auto 6px;
+      border: 2px solid var(--border);
+    }
+    .cast-name  { font-size: 0.72rem; font-weight: 600; }
+    .cast-role  { font-size: 0.65rem; color: var(--text-muted); margin-top: 2px; }
+    .reviews-list { display: grid; gap: 12px; }
+    .write-review {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 20px; margin-bottom: 20px;
+    }
+    .write-review h4 { font-size: 1rem; margin-bottom: 14px; }
+    .write-review textarea {
+      width: 100%; min-height: 80px;
+      background: var(--bg-hover); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); color: var(--text-primary);
+      padding: 10px 14px; font-size: 0.875rem; resize: vertical; outline: none;
+      margin-top: 10px;
+    }
+    .write-review textarea:focus { border-color: var(--accent); }
+    .info-table { width: 100%; border-collapse: collapse; }
+    .info-table td {
+      padding: 10px 0; font-size: 0.875rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .info-table td:first-child { color: var(--text-muted); width: 130px; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <a class="navbar-brand" href="index.html">Phim<span>Hay</span>.VN</a>
+  <ul class="navbar-nav">
+    <li><a href="index.html"  class="nav-link">Trang chủ</a></li>
+    <li><a href="search.html" class="nav-link">Tìm kiếm</a></li>
+  </ul>
+  <div class="navbar-actions">
+    <button class="btn-search" onclick="navigateTo('search.html')">🔍</button>
+    <button class="btn-login" id="btn-login" onclick="navigateTo('login.html')">Đăng nhập</button>
+    <button class="btn-premium" id="btn-upgrade-nav" onclick="openVIPModal()" style="display:none; padding: 6px 12px; font-size: 0.8rem; height: 35px; margin-right: 12px; border: none; border-radius: 4px; cursor: pointer;">👑 Nâng VIP</button>
+    <div class="user-menu" id="user-menu-container" style="display:none">
+      <button class="btn-primary" id="btn-user">👤 ▼</button>
+      <div class="user-dropdown-content">
+        <div class="dropdown-header">
+          <div class="dropdown-name" id="user-name-display">Name</div>
+          <div class="dropdown-role" id="user-role-display">Gói: Free</div>
+        </div>
+        <a class="dropdown-item" onclick="showToast('Chức năng Quản lý Tài Khoản đang được phát triển', 'ℹ️')">Trang cá nhân</a>
+        <a class="dropdown-item" href="index.html#continue-section">Tiếp tục xem</a>
+        <a class="dropdown-item" href="index.html#mylist-section">Danh sách của tôi</a>
+        <a class="dropdown-item" onclick="logout()">Đăng xuất</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Detail Hero ─────────────────────────────── -->
+<div class="detail-hero" id="detail-hero">
+  <div class="hero-bg" id="detail-bg"></div>
+  <div class="detail-info">
+    <img class="detail-poster" id="detail-poster" src="" alt="">
+    <div class="detail-text">
+      <h1 class="detail-title" id="detail-title">Đang tải...</h1>
+      <div class="detail-meta" id="detail-meta"></div>
+      <p class="detail-desc" id="detail-desc"></p>
+      <div class="detail-actions">
+        <button class="btn-watch" id="btn-watch">▶ Xem ngay</button>
+        <button class="btn-add-list" id="btn-save" onclick="handleSaveMovie()">➕ Lưu phim</button>
+        <button class="btn-add-list" id="btn-trailer" onclick="openTrailer()">🎬 Trailer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Tabs ────────────────────────────────────── -->
+<div style="padding: 32px 48px 0; display:flex; gap:0; border-bottom: 1px solid var(--border);">
+  <button class="tab-btn active" onclick="switchTab('episodes')" id="tab-ep"
+    style="padding:10px 20px; background:none; border:none; border-bottom:3px solid var(--accent); color: var(--text-primary); font-size:.875rem; font-weight:600; cursor:pointer;">
+    📺 Danh sách tập
+  </button>
+  <button class="tab-btn" onclick="switchTab('cast')" id="tab-cast"
+    style="padding:10px 20px; background:none; border:none; border-bottom:3px solid transparent; color: var(--text-muted); font-size:.875rem; cursor:pointer;">
+    🎭 Diễn viên
+  </button>
+  <button class="tab-btn" onclick="switchTab('info')" id="tab-info"
+    style="padding:10px 20px; background:none; border:none; border-bottom:3px solid transparent; color: var(--text-muted); font-size:.875rem; cursor:pointer;">
+    ℹ Thông tin
+  </button>
+  <button class="tab-btn" onclick="switchTab('review')" id="tab-review"
+    style="padding:10px 20px; background:none; border:none; border-bottom:3px solid transparent; color: var(--text-muted); font-size:.875rem; cursor:pointer;">
+    ⭐ Đánh giá
+  </button>
+</div>
+
+<!-- ── Tab: Episodes ───────────────────────────── -->
+<section class="section pb-section" id="panel-episodes">
+  <div class="episodes-grid" id="episodes-grid"></div>
+</section>
+
+<!-- ── Tab: Cast ───────────────────────────────── -->
+<section class="section pb-section" id="panel-cast" style="display:none">
+  <div class="cast-list" id="cast-list"></div>
+</section>
+
+<!-- ── Tab: Info ───────────────────────────────── -->
+<section class="section pb-section" id="panel-info" style="display:none">
+  <table class="info-table" id="info-table"></table>
+</section>
+
+<!-- ── Tab: Reviews ────────────────────────────── -->
+<section class="section pb-section" id="panel-review" style="display:none">
+  <div class="write-review" id="write-review-box">
+    <h4>✍️ Viết đánh giá của bạn</h4>
+    <div class="star-rating" id="star-input">
+      <span class="star" data-v="1">★</span>
+      <span class="star" data-v="2">★</span>
+      <span class="star" data-v="3">★</span>
+      <span class="star" data-v="4">★</span>
+      <span class="star" data-v="5">★</span>
+    </div>
+    <textarea id="review-text" placeholder="Chia sẻ cảm nhận của bạn..."></textarea>
+    <button class="btn-primary" style="margin-top:12px" onclick="submitReview()">Gửi đánh giá</button>
+  </div>
+  <div class="reviews-list" id="reviews-list"></div>
+</section>
+
+<!-- ── Trailer Modal ────────────────────────────── -->
+<div id="trailer-modal" style="display:none; position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:2000;align-items:center;justify-content:center;opacity:0;transition:opacity 0.25s ease;">
+  <div style="position:relative;width:90%;max-width:900px;">
+    <button onclick="closeTrailer()"
+      style="position:absolute;top:-40px;right:0;background:none;border:none;color:#fff;font-size:1.5rem;cursor:pointer;">✕ Đóng</button>
+    <iframe id="trailer-iframe" src="" frameborder="0" allowfullscreen
+      style="width:100%;aspect-ratio:16/9;border-radius:var(--radius-md);"></iframe>
+  </div>
+</div>
+
+<footer class="footer" style="grid-template-columns: 1fr">
+  <div class="footer-brand"><div class="logo">PhimHay.VN</div></div>
+</footer>
+<div class="footer-bottom">© 2026 PhimHay.VN — BTL Cơ Sở Dữ Liệu</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="js/app.js"></script>
+<script>
+  async function init() {
+    await DB.init();
+    updateNavUser();
+
+    const ma_phim = parseInt(getParam('id')) || 1;
+    const phim    = await DB.getPhimWithTheLoai(ma_phim);
+    
+    if (!phim) { 
+      document.body.innerHTML = '<p style="padding:80px;color:#fff">Không tìm thấy phim</p>'; 
+      return;
+    }
+
+    // ── Render header ────────────────────────────────
+    document.getElementById('page-title').textContent = `${phim.ten_phim} — PhimHay.VN`;
+    const detailBg = document.getElementById('detail-bg');
+    detailBg.style.backgroundImage = `url('${phim.poster_url}')`;
+    detailBg.style.filter = 'blur(3px) brightness(0.3)';
+    detailBg.style.transform = 'scale(1.05)';
+
+    document.getElementById('detail-poster').src = phim.poster_url;
+    document.getElementById('detail-title').textContent = phim.ten_phim;
+    document.getElementById('detail-desc').textContent  = phim.mo_ta;
+
+    const genres = (phim.ten_the_loai_list || []).join(', ');
+    const rating  = phim.diem_tb > 0 ? (typeof phim.diem_tb === 'number' ? phim.diem_tb.toFixed(1) : phim.diem_tb) : '—';
+    const premiumBadge = phim.is_premium
+      ? '<span style="background:var(--gold);color:#000;padding:2px 8px;border-radius:4px;font-size:.75rem;font-weight:700;">👑 Premium</span>' : '';
+    document.getElementById('detail-meta').innerHTML = `
+      <span class="rating-star">★ ${rating}</span>
+      <span>${phim.nam_san_xuat}</span>
+      <span>${phim.quoc_gia}</span>
+      <span>${phim.tong_so_tap > 1 ? phim.tong_so_tap + ' tập' : 'Phim lẻ'}</span>
+      ${premiumBadge}`;
+
+    document.getElementById('btn-watch').onclick = () => {
+      playMovie(phim.ma_phim, 1);
+    };
+
+    const btnSave = document.getElementById('btn-save');
+    async function updateSaveBtnState() {
+      const isSaved = await DB.checkLuuPhim(ma_phim);
+      if (isSaved) {
+        btnSave.innerHTML = '✔ Đã lưu';
+        btnSave.style.borderColor = 'var(--accent)';
+        btnSave.style.color = 'var(--accent)';
+      } else {
+        btnSave.innerHTML = '➕ Lưu phim';
+        btnSave.style.borderColor = 'var(--border)';
+        btnSave.style.color = 'var(--text-primary)';
+      }
+    }
+    await updateSaveBtnState();
+
+    window.handleSaveMovie = async function() {
+      if (!DB.currentUser) { showToast('Vui lòng đăng nhập để lưu phim', '⚠️'); return; }
+      const status = await DB.toggleLuuPhim(ma_phim);
+      await updateSaveBtnState();
+      if (status) showToast('Đã thêm vào danh sách', '✅');
+      else showToast('Đã xóa khỏi danh sách', 'ℹ️');
+    };
+
+    // ── Episodes ─────────────────────────────────────
+    const traps = phim.tap_phim || [];
+    const grid = document.getElementById('episodes-grid');
+    traps.forEach(t => {
+      grid.insertAdjacentHTML('beforeend', `
+        <div class="episode-card" onclick="navigateTo('watch.html', {id:${ma_phim}, tap:${t.so_thu_tu}})">
+          <div class="episode-num">${t.so_thu_tu}</div>
+          <div class="episode-text">
+            <div class="ep-title">${t.ten_tap || 'Tập ' + t.so_thu_tu}</div>
+            <div class="ep-dur">${formatDuration(Math.round(t.thoi_luong / 60))}</div>
+          </div>
+          <span class="ep-play-icon">▶</span>
+        </div>`);
+    });
+
+    // ── Cast ────
+    const castList = document.getElementById('cast-list');
+    const castData = phim.dien_vien || [];
+    castData.forEach(dv => {
+      castList.insertAdjacentHTML('beforeend', `
+        <div class="cast-card">
+          <img class="cast-avatar" src="${dv.anh_dai_dien}" alt="${dv.ho_ten}"
+               onerror="this.src='https://picsum.photos/seed/${dv.ma_dien_vien}/80/80'">
+          <div class="cast-name">${dv.ho_ten}</div>
+          <div class="cast-role">${dv.vai_dien || ''}</div>
+        </div>`);
+    });
+    if (castData.length === 0) {
+      castList.innerHTML = '<p style="color:var(--text-muted);font-size:.875rem">Chưa có thông tin diễn viên.</p>';
+    }
+
+    // ── Info table ───────────────────────────────────
+    const infoTable = document.getElementById('info-table');
+    const directors = (phim.dao_dien || []).map(d => d.ho_ten).join(', ') || '—';
+    const rows = [
+      ['Tên phim',     phim.ten_phim],
+      ['Đạo diễn',     directors],
+      ['Năm sản xuất', phim.nam_san_xuat],
+      ['Quốc gia',     phim.quoc_gia],
+      ['Thể loại',     genres],
+      ['Loại phim',    phim.tong_so_tap > 1 ? 'Phim bộ' : 'Phim lẻ'],
+      ['Số tập',       phim.tong_so_tap],
+      ['Nhãn',         phim.is_premium ? '👑 Premium' : 'Miễn phí'],
+      ['Điểm TB',      '★ ' + rating],
+      ['Tổng lượt xem', (phim.tong_luot_xem || 0).toLocaleString('vi') + ' lượt'],
+    ];
+    rows.forEach(([k,v]) => {
+      infoTable.insertAdjacentHTML('beforeend', `<tr><td>${k}</td><td>${v}</td></tr>`);
+    });
+
+    // ── Reviews ──────────────────────────────────────
+    let selectedStar = 0;
+    const starInputContainer = document.getElementById('star-input');
+    starInputContainer.innerHTML = Array.from({length: 10}, (_, i) => `<span class="star" data-v="${i+1}">★</span>`).join('');
+    const starInputs = document.querySelectorAll('#star-input .star');
+    starInputs.forEach(s => {
+      s.addEventListener('click', () => {
+        selectedStar = parseInt(s.dataset.v);
+        starInputs.forEach((x, i) => x.classList.toggle('active', i < selectedStar));
+      });
+    });
+
+    window.renderReviews = function() {
+      const list = document.getElementById('reviews-list');
+      const reviews = phim.danh_gia || [];
+      list.innerHTML = reviews.length === 0
+        ? '<p style="color:var(--text-muted);font-size:.875rem">Chưa có đánh giá nào.</p>'
+        : reviews.map(r => `
+          <div class="review-card fade-in">
+            <div class="review-header">
+              <div class="review-avatar">${(r.ten_user||'?')[0].toUpperCase()}</div>
+              <div>
+                <div class="review-user">${r.ten_user}</div>
+                <div class="review-date">${r.thoi_gian}</div>
+              </div>
+              <div class="review-stars" style="margin-left:auto">${renderStars(r.diem_so, 10)}</div>
+            </div>
+            <p class="review-text">${r.binh_luan}</p>
+          </div>`).join('');
+    };
+    renderReviews();
+
+    window.submitReview = async function() {
+      if (!DB.currentUser) { showToast('Vui lòng đăng nhập để đánh giá', '⚠️'); return; }
+      if (!selectedStar)   { showToast('Vui lòng chọn số điểm (1-10)', '⭐'); return; }
+      const text = document.getElementById('review-text').value.trim();
+      if (!text)           { showToast('Vui lòng nhập bình luận', '✍️'); return; }
+      
+      const success = await DB.addDanhGia(ma_phim, selectedStar, text);
+      if (success) {
+        showToast('Đánh giá thành công! 🎯', '✅');
+        setTimeout(() => location.reload(), 1200);
+      } else {
+        showToast('Bạn đã đánh giá phim này rồi', '⚠️');
+      }
+    };
+
+    window.openTrailer = () => {
+      const m = document.getElementById('trailer-modal');
+      document.getElementById('trailer-iframe').src = phim.trailer_url || '';
+      m.style.display = 'flex';
+      setTimeout(() => m.style.opacity = '1', 10);
+    };
+
+
+  }
+
+  function logout() {
+    sessionStorage.removeItem('currentUser');
+    DB.currentUser = null;
+    showToast('Đã đăng xuất', '👋');
+    setTimeout(() => navigateTo('index.html'), 1000);
+  }
+
+  function switchTab(tab) {
+    const panels = { episodes: 'panel-episodes', cast: 'panel-cast', info: 'panel-info', review: 'panel-review' };
+    const tabBtns = { episodes: 'tab-ep', cast: 'tab-cast', info: 'tab-info', review: 'tab-review' };
+    Object.entries(panels).forEach(([k, pid]) => {
+      document.getElementById(pid).style.display = k === tab ? 'block' : 'none';
+    });
+    Object.entries(tabBtns).forEach(([k, bid]) => {
+      const el = document.getElementById(bid);
+      el.style.borderBottomColor = k === tab ? 'var(--accent)' : 'transparent';
+      el.style.color = k === tab ? 'var(--text-primary)' : 'var(--text-muted)';
+    });
+  }
+
+  function closeTrailer() {
+    const m = document.getElementById('trailer-modal');
+    document.getElementById('trailer-iframe').src = '';
+    m.style.opacity = '0';
+    setTimeout(() => m.style.display = 'none', 250);
+  }
+
+  init();
+</script>
+</body>
+</html>

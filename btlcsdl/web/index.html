@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhimHay.VN — Xem Phim Trực Tuyến</title>
+    <meta name="description"
+        content="Xem phim trực tuyến miễn phí tại PhimHay.VN. Cập nhật phim mới nhất, phim hàn, phim việt, phim mỹ vietsub.">
+    <link rel="stylesheet" href="css/style.css?v=1.6">
+</head>
+
+<body>
+
+    <!-- ── Navbar ───────────────────────────────────── -->
+    <nav class="navbar" id="navbar">
+        <a class="navbar-brand" href="index.html">Phim<span>Hay</span>.VN</a>
+        <ul class="navbar-nav">
+            <li><a href="index.html" class="nav-link active" id="nav-home">Trang chủ</a></li>
+            <li><a href="search.html" class="nav-link" id="nav-series">Phim bộ</a></li>
+            <li><a href="search.html?type=movie" class="nav-link">Phim lẻ</a></li>
+            <li><a href="search.html?genre=1" class="nav-link">Hành động</a></li>
+            <li><a href="search.html?genre=2" class="nav-link">Tình cảm</a></li>
+        </ul>
+        <div class="navbar-actions">
+            <button class="btn-search" onclick="navigateTo('search.html')" title="Tìm kiếm">🔍</button>
+            <button class="btn-login" id="btn-login" onclick="navigateTo('login.html')">Đăng nhập</button>
+            <button class="btn-primary" id="btn-user" style="display:none" onclick="logout()">👤</button>
+        </div>
+    </nav>
+
+    <!-- ── Hero Banner ────────────────────────────────── -->
+    <section class="hero" id="hero">
+        <div class="hero-bg" id="hero-bg"></div>
+        <div class="hero-content">
+            <div class="hero-badge">🔥 Nổi bật</div>
+            <h1 class="hero-title" id="hero-title">Đang tải...</h1>
+            <div class="hero-meta" id="hero-meta"></div>
+            <p class="hero-desc" id="hero-desc"></p>
+            <div class="hero-actions">
+                <button class="btn-hero-watch" id="hero-watch">▶ Xem ngay</button>
+                <button class="btn-hero-info" id="hero-info">ℹ Chi tiết</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── Phim đang xem (History) ──────────────────────── -->
+    <section class="section pb-section" id="continue-section" style="display:none">
+        <div class="section-header">
+            <h2 class="section-title">Tiếp tục xem</h2>
+        </div>
+        <div class="movies-row" id="continue-grid"></div>
+    </section>
+
+    <!-- ── Danh sách của tôi (Watchlist) ────────────────── -->
+    <section class="section pb-section" id="mylist-section" style="display:none">
+        <div class="section-header">
+            <h2 class="section-title">Danh sách của tôi</h2>
+        </div>
+        <div class="movies-row" id="mylist-grid"></div>
+    </section>
+
+    <!-- ── Phim nổi bật ──────────────────────────────── -->
+    <section class="section pb-section">
+        <div class="section-header">
+            <h2 class="section-title">Phim nổi bật</h2>
+            <span class="section-more" onclick="navigateTo('search.html')">Xem tất cả →</span>
+        </div>
+        <div class="movies-grid" id="featured-grid"></div>
+    </section>
+
+    <!-- ── Phim bộ Hàn Quốc ──────────────────────────── -->
+    <section class="section pb-section">
+        <div class="section-header">
+            <h2 class="section-title">Phim bộ Hàn Quốc</h2>
+            <span class="section-more" onclick="navigateTo('search.html?country=han')">Xem thêm →</span>
+        </div>
+        <div class="movies-row" id="korea-row"></div>
+    </section>
+
+    <!-- ── Phim lẻ hay ──────────────────────────────── -->
+    <section class="section pb-section">
+        <div class="section-header">
+            <h2 class="section-title">Phim lẻ hay</h2>
+            <span class="section-more" onclick="navigateTo('search.html?type=movie')">Xem thêm →</span>
+        </div>
+        <div class="movies-row" id="movies-row"></div>
+    </section>
+
+    <!-- ── Phim Việt Nam ──────────────────────────────── -->
+    <section class="section pb-section">
+        <div class="section-header">
+            <h2 class="section-title">Phim Việt Nam</h2>
+            <span class="section-more" onclick="navigateTo('search.html?country=viet')">Xem thêm →</span>
+        </div>
+        <div class="movies-row" id="viet-row"></div>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-brand">
+            <div class="logo">PhimHay.VN</div>
+            <p>Nền tảng xem phim trực tuyến hàng đầu Việt Nam.<br>Cập nhật phim mới mỗi ngày.</p>
+        </div>
+        <div>
+            <div class="footer-title">Thể loại</div>
+            <ul class="footer-links">
+                <li><a href="search.html?genre=1">Hành động</a></li>
+                <li><a href="search.html?genre=2">Tình cảm</a></li>
+                <li><a href="search.html?genre=4">Kinh dị</a></li>
+                <li><a href="search.html?genre=5">Sci-Fi</a></li>
+            </ul>
+        </div>
+        <div>
+            <div class="footer-title">Quốc gia</div>
+            <ul class="footer-links" id="footer-countries">
+                <li><a href="search.html?country=han">Hàn Quốc</a></li>
+                <li><a href="search.html?country=viet">Việt Nam</a></li>
+                <li><a href="search.html?country=my">Mỹ</a></li>
+                <li><a href="search.html?country=trung">Trung Quốc</a></li>
+            </ul>
+        </div>
+        <div>
+            <div class="footer-title">Hỗ trợ</div>
+            <ul class="footer-links">
+                <li><a href="#">Về chúng tôi</a></li>
+                <li><a href="#">Điều khoản dịch vụ</a></li>
+                <li><a href="#">Chính sách bảo mật</a></li>
+                <li><a href="#">Liên hệ</a></li>
+            </ul>
+        </div>
+    </footer>
+    <div class="footer-bottom">© 2026 PhimHay.VN — BTL Cơ Sở Dữ Liệu</div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="js/app.js"></script>
+    <script>
+        function applySectionFilter() {
+            const hash = window.location.hash;
+            const sections = document.querySelectorAll('.section');
+            const hero = document.getElementById('hero');
+            
+            if (hash === '#continue-section' || hash === '#mylist-section') {
+                document.body.classList.add('filtered-view');
+                if (hero) hero.style.display = 'none';
+                sections.forEach(s => {
+                    if ('#' + s.id === hash) {
+                        s.style.display = 'block';
+                        // Add a "Show All" button if not already there
+                        if (!s.querySelector('.btn-show-all')) {
+                            s.querySelector('.section-header').insertAdjacentHTML('beforeend', 
+                                `<button class="btn-show-all" onclick="window.location.hash=''; location.reload()" 
+                                 style="background:var(--accent); color:#fff; border:none; padding:5px 12px; border-radius:4px; cursor:pointer; font-size:0.75rem; margin-left:15px;">
+                                 ✕ Hiện tất cả
+                                 </button>`);
+                        }
+                    } else {
+                        s.style.display = 'none';
+                    }
+                });
+                window.scrollTo(0, 0);
+            } else {
+                document.body.classList.remove('filtered-view');
+                if (hero) hero.style.display = 'block';
+                // Reset sections (some are only shown if they have data, handle that)
+                sections.forEach(s => {
+                    if (s.id === 'continue-section' || s.id === 'mylist-section') {
+                         const grid = s.querySelector('.movies-grid') || s.querySelector('.movies-row');
+                         s.style.display = (grid && grid.children.length > 0) ? 'block' : 'none';
+                    } else {
+                        s.style.display = 'block';
+                    }
+                });
+            }
+        }
+
+        async function init() {
+            await DB.init();
+            updateNavUser();
+
+            // ── User Specific Sections ──────────────────────
+            if (DB.currentUser) {
+                // History
+                const history = await DB.getLichSuXem();
+                if (history && history.length > 0) {
+                    document.getElementById('continue-section').style.display = 'block';
+                    const grid = document.getElementById('continue-grid');
+                    grid.innerHTML = '';
+                    history.forEach(h => {
+                        grid.insertAdjacentHTML('beforeend', renderMovieCard(h, h.tien_do_pct));
+                    });
+                }
+
+                // Watchlist
+                const watchlist = await DB.getWatchlist();
+                if (watchlist && watchlist.length > 0) {
+                    document.getElementById('mylist-section').style.display = 'block';
+                    const grid = document.getElementById('mylist-grid');
+                    grid.innerHTML = '';
+                    watchlist.forEach(p => {
+                        grid.insertAdjacentHTML('beforeend', renderMovieCard(p));
+                    });
+                }
+            }
+
+            // ── Hero setup ──────────────────────────────────
+            const featuredPhim = await DB.getPhimWithTheLoai(5); 
+            if (featuredPhim) {
+                const heroBg = document.getElementById('hero-bg');
+                const heroTitle = document.getElementById('hero-title');
+                const heroMeta = document.getElementById('hero-meta');
+                const heroDesc = document.getElementById('hero-desc');
+
+                const videoId = featuredPhim.trailer_url.split('/').pop().split('?')[0];
+                heroBg.innerHTML = `<iframe src="https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&loop=1&controls=0&showinfo=0&playlist=${videoId}&rel=0" frameborder="0" allow="autoplay; encrypted-media"></iframe>`;
+                heroTitle.textContent = featuredPhim.ten_phim;
+                heroDesc.textContent = featuredPhim.mo_ta;
+                heroMeta.innerHTML = `
+                    <span class="star">★ ${featuredPhim.diem_tb > 0 ? (typeof featuredPhim.diem_tb === 'number' ? featuredPhim.diem_tb.toFixed(1) : featuredPhim.diem_tb) : '—'}</span>
+                    <span>${featuredPhim.nam_san_xuat}</span>
+                    <span>${featuredPhim.quoc_gia}</span>
+                    <span>${featuredPhim.tong_so_tap > 1 ? featuredPhim.tong_so_tap + ' tập' : 'Phim lẻ'}</span>`;
+
+                document.getElementById('hero-watch').onclick = () =>
+                    navigateTo('watch.html', { id: featuredPhim.ma_phim, tap: 1 });
+                document.getElementById('hero-info').onclick = () =>
+                    navigateTo('movie.html', { id: featuredPhim.ma_phim });
+            }
+
+            // ── Render sections ──────────────────────────────
+            const allMovies = await DB.getMovies();
+            
+            const featuredGrid = document.getElementById('featured-grid');
+            const koreaRow = document.getElementById('korea-row');
+            const moviesRow = document.getElementById('movies-row');
+            const vietRow = document.getElementById('viet-row');
+
+            allMovies.forEach(p => {
+                featuredGrid.insertAdjacentHTML('beforeend', renderMovieCard(p));
+            });
+
+            allMovies.filter(p => p.quoc_gia === 'Hàn Quốc').forEach(p => {
+                koreaRow.insertAdjacentHTML('beforeend', renderMovieCard(p));
+            });
+            allMovies.filter(p => p.tong_so_tap === 1).forEach(p => {
+                moviesRow.insertAdjacentHTML('beforeend', renderMovieCard(p));
+            });
+            allMovies.filter(p => p.quoc_gia === 'Việt Nam').forEach(p => {
+                vietRow.insertAdjacentHTML('beforeend', renderMovieCard(p));
+            });
+
+            applySectionFilter();
+        }
+
+        window.addEventListener('hashchange', applySectionFilter);
+
+        function logout() {
+            sessionStorage.removeItem('currentUser');
+            DB.currentUser = null;
+            showToast('Đã đăng xuất', '👋');
+            setTimeout(() => location.reload(), 1000);
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

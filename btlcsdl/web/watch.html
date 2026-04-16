@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="page-title">Xem phim — PhimHay.VN</title>
+  <link rel="stylesheet" href="css/style.css?v=1.5">
+  <style>
+    body { background: #000; }
+    .watch-layout {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 0;
+      min-height: 100vh;
+      padding-top: var(--navbar-h);
+    }
+    .watch-main { overflow-y: auto; background: var(--bg-primary); }
+    .watch-sidebar {
+      background: var(--bg-secondary);
+      border-left: 1px solid var(--border);
+      overflow-y: auto; height: calc(100vh - var(--navbar-h));
+      position: sticky; top: var(--navbar-h);
+    }
+    .sidebar-title {
+      padding: 16px 16px 10px;
+      font-size: 0.875rem; font-weight: 700;
+      border-bottom: 1px solid var(--border);
+    }
+    .ep-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 16px; cursor: pointer; transition: var(--transition);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .ep-item:hover, .ep-item.active { background: var(--bg-hover); }
+    .ep-item.active .ep-num-sm { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .ep-num-sm {
+      width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 700;
+    }
+    .ep-text-sm .ep-tit { font-size: 0.8rem; font-weight: 600; }
+    .ep-text-sm .ep-dur { font-size: 0.7rem; color: var(--text-muted); }
+    .progress-wrap {
+      padding: 12px 20px; background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+    }
+    .progress-label {
+      display: flex; justify-content: space-between;
+      font-size: 0.75rem; color: var(--text-muted); margin-bottom: 6px;
+    }
+    .progress-track {
+      height: 4px; background: var(--bg-hover); border-radius: 2px; cursor: pointer;
+    }
+    .progress-fill {
+      height: 100%; background: var(--accent); border-radius: 2px; width: 0%;
+      transition: width 0.5s;
+    }
+    .related-section { padding: 16px; }
+    .related-title { font-size: 0.8rem; font-weight: 700; margin-bottom: 10px; color: var(--text-secondary); }
+    .related-item {
+      display: flex; gap: 10px; margin-bottom: 10px; cursor: pointer; transition: var(--transition);
+    }
+    .related-item:hover { opacity: 0.8; }
+    .related-thumb {
+      width: 80px; height: 52px; object-fit: cover;
+      border-radius: var(--radius-sm); flex-shrink: 0;
+    }
+    .related-info .r-title { font-size: 0.78rem; font-weight: 600; }
+    .related-info .r-sub   { font-size: 0.68rem; color: var(--text-muted); }
+    @media(max-width:768px) {
+      .watch-layout { grid-template-columns: 1fr; }
+      .watch-sidebar { position: static; height: auto; border-left: none; border-top: 1px solid var(--border); }
+      .player-wrap, .player-meta, .progress-bar-wrap { margin-left: 0; margin-right: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <a class="navbar-brand" href="index.html">Phim<span>Hay</span>.VN</a>
+  <ul class="navbar-nav">
+    <li><a class="nav-link" href="index.html">Trang chủ</a></li>
+    <li><a class="nav-link" href="search.html">Tìm kiếm</a></li>
+    <li><a class="nav-link" id="nav-movie-link" href="#">Chi tiết phim</a></li>
+  </ul>
+  <div class="navbar-actions">
+    <button class="btn-search" onclick="navigateTo('search.html')">🔍</button>
+    <button class="btn-login" id="btn-login" onclick="navigateTo('login.html')">Đăng nhập</button>
+    <button class="btn-premium" id="btn-upgrade-nav" onclick="openVIPModal()" style="display:none; padding: 6px 12px; font-size: 0.8rem; height: 35px; margin-right: 12px; border: none; border-radius: 4px; cursor: pointer;">👑 Nâng VIP</button>
+    <div class="user-menu" id="user-menu-container" style="display:none">
+       <button class="btn-primary" id="btn-user">👤 ▼</button>
+       <div class="user-dropdown-content">
+          <div class="dropdown-header">
+            <div class="dropdown-name" id="user-name-display">Name</div>
+            <div class="dropdown-role" id="user-role-display">Gói: Free</div>
+          </div>
+          <a class="dropdown-item" onclick="logout()">Đăng xuất</a>
+       </div>
+    </div>
+  </div>
+</nav>
+
+<div class="watch-layout">
+  <!-- ── Main content ──────────────────────────── -->
+  <div class="watch-main">
+    <div class="player-wrap" style="margin:0; border-radius:0;" id="player-wrap-box">
+      <iframe id="yt-player" src="" frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen style="width:100%;aspect-ratio:16/9;display:none;background:#000;"></iframe>
+      <video id="video-player" controls autoplay style="width:100%;aspect-ratio:16/9;background:#000;display:none;">
+        <source id="video-src" src="" type="video/mp4">
+        Trình duyệt của bạn không hỗ trợ video.
+      </video>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="progress-label-text">Tiến độ xem</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- Meta -->
+    <div class="player-meta" style="padding: 16px 20px;">
+      <div>
+        <div class="player-title" id="player-title">Đang tải...</div>
+        <div class="player-sub" id="player-sub"></div>
+      </div>
+      <div style="display:flex; gap:10px; flex-shrink:0;">
+        <button class="btn-add-list" id="btn-prev" onclick="prevEp()">◀ Tập trước</button>
+        <button class="btn-watch" id="btn-next" onclick="nextEp()">Tập tiếp ▶</button>
+      </div>
+    </div>
+
+    <!-- Related Row -->
+    <section class="section pb-section">
+      <div class="section-header">
+        <h2 class="section-title">Phim liên quan</h2>
+      </div>
+      <div class="movies-row" id="related-row"></div>
+    </section>
+  </div>
+
+  <!-- ── Sidebar ───────────────────────────────── -->
+  <div class="watch-sidebar">
+    <div class="sidebar-title" id="sidebar-title">Danh sách tập</div>
+    <div id="ep-list"></div>
+    <div class="related-section">
+      <div class="related-title">Phim khác có thể bạn thích</div>
+      <div id="sidebar-related"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="js/app.js"></script>
+<script>
+  let ma_phim, tapParam, phim, allTaps, currentTap;
+
+  async function loadEpisode(tap) {
+    currentTap = tap;
+    const isYouTube = tap.url_video.includes('youtube.com/embed');
+    const ytPlayer  = document.getElementById('yt-player');
+    const vidPlayer  = document.getElementById('video-player');
+
+    // Kiểm tra quyền lại một lần nữa trước khi cho xem
+    if (phim.is_premium && !DB.canWatchPremium(DB.currentUser)) {
+        openVIPModal();
+        return;
+    }
+
+    if (isYouTube) {
+      ytPlayer.src       = tap.url_video + (tap.url_video.includes('?') ? '&autoplay=1' : '?autoplay=1');
+      ytPlayer.style.display  = 'block';
+      vidPlayer.style.display = 'none';
+      vidPlayer.src = '';
+    } else {
+      document.getElementById('video-src').src = tap.url_video;
+      vidPlayer.load(); vidPlayer.play().catch(() => {});
+      vidPlayer.style.display = 'block';
+      ytPlayer.style.display  = 'none';
+      ytPlayer.src = '';
+    }
+
+    document.getElementById('player-title').textContent = `${phim.ten_phim} — ${tap.ten_tap || 'Tập ' + tap.so_thu_tu}`;
+    document.getElementById('player-sub').textContent   = `Tập ${tap.so_thu_tu} / ${phim.tong_so_tap} · ${formatDuration(Math.round(tap.thoi_luong/60))}`;
+    document.getElementById('page-title').textContent   = `${tap.ten_tap || 'Tập '+tap.so_thu_tu} — PhimHay.VN`;
+    history.replaceState(null, '', `watch.html?id=${ma_phim}&tap=${tap.so_thu_tu}`);
+    
+    document.querySelectorAll('.ep-item').forEach(el => {
+      el.classList.toggle('active', parseInt(el.dataset.tap) === tap.so_thu_tu);
+    });
+    updateProgress(0);
+
+    // Gửi tín hiệu bắt đầu xem (lượt xem tăng do Trigger after_insert_lichsuxem)
+    if (DB.currentUser) await DB.addLichSuXem(tap.ma_tap, 0);
+  }
+
+  function updateProgress(pct) {
+    document.getElementById('progress-fill').style.width = pct + '%';
+    document.getElementById('progress-pct').textContent  = pct + '%';
+  }
+
+  function prevEp() {
+    const idx = allTaps.findIndex(t => t.ma_tap === currentTap.ma_tap);
+    if (idx > 0) { loadEpisode(allTaps[idx - 1]); } else showToast('Đây là tập đầu tiên', 'ℹ️');
+  }
+  function nextEp() {
+    const idx = allTaps.findIndex(t => t.ma_tap === currentTap.ma_tap);
+    if (idx < allTaps.length - 1) { loadEpisode(allTaps[idx + 1]); } else showToast('Đây là tập cuối', '🎉');
+  }
+
+  async function init() {
+    await DB.init();
+    updateNavUser();
+
+
+
+    ma_phim  = parseInt(getParam('id'))  || 1;
+    tapParam = parseInt(getParam('tap')) || 1;
+    phim     = await DB.getPhimWithTheLoai(ma_phim);
+    
+    if (!phim) {
+        document.body.innerHTML = '<p style="padding:80px;color:#fff">Không tìm thấy phim</p>';
+        return;
+    }
+
+    allTaps  = phim.tap_phim || [];
+    currentTap = allTaps.find(t => t.so_thu_tu === tapParam) || allTaps[0];
+
+    document.getElementById('nav-movie-link').href = `movie.html?id=${ma_phim}`;
+    document.getElementById('nav-movie-link').textContent = phim.ten_phim;
+
+    // Sidebar episodes
+    const epList = document.getElementById('ep-list');
+    document.getElementById('sidebar-title').textContent = `${phim.ten_phim} (${allTaps.length} tập)`;
+    allTaps.forEach(t => {
+      const div = document.createElement('div');
+      div.className = `ep-item${t.so_thu_tu === tapParam ? ' active' : ''}`;
+      div.dataset.tap = t.so_thu_tu;
+      div.onclick = () => loadEpisode(t);
+      div.innerHTML = `
+        <div class="ep-num-sm">${t.so_thu_tu}</div>
+        <div class="ep-text-sm">
+          <div class="ep-tit">${t.ten_tap || 'Tập ' + t.so_thu_tu}</div>
+          <div class="ep-dur">${formatDuration(Math.round(t.thoi_luong/60))}</div>
+        </div>`;
+      epList.appendChild(div);
+    });
+
+    // Related rows
+    const allMovies = await DB.getMovies();
+    const sidebarRelated = document.getElementById('sidebar-related');
+    const relatedRow = document.getElementById('related-row');
+
+    allMovies.filter(p => p.ma_phim !== ma_phim).slice(0, 6).forEach((p, idx) => {
+      if (idx < 5) {
+        const rating = p.diem_tb > 0 ? (typeof p.diem_tb === 'number' ? p.diem_tb.toFixed(1) : p.diem_tb) : '—';
+        sidebarRelated.insertAdjacentHTML('beforeend', `
+          <div class="related-item" onclick="navigateTo('watch.html', {id:${p.ma_phim}, tap:1})">
+            <img class="related-thumb" src="${p.poster_url}" alt="${p.ten_phim}">
+            <div class="related-info">
+              <div class="r-title">${p.ten_phim}</div>
+              <div class="r-sub">${p.quoc_gia} · ★ ${rating}</div>
+            </div>
+          </div>`);
+      }
+      relatedRow.insertAdjacentHTML('beforeend', renderMovieCard(p));
+    });
+
+    const video = document.getElementById('video-player');
+    video.addEventListener('timeupdate', () => {
+      if (!video.duration) return;
+      const pct = Math.round((video.currentTime / video.duration) * 100);
+      updateProgress(pct);
+      if (DB.currentUser && Math.round(video.currentTime) % 15 === 0) {
+        DB.addLichSuXem(currentTap.ma_tap, Math.round(video.currentTime));
+      }
+    });
+
+    loadEpisode(currentTap);
+  }
+
+  function logout() {
+    sessionStorage.removeItem('currentUser');
+    DB.currentUser = null;
+    showToast('Đã đăng xuất', '👋');
+    setTimeout(() => navigateTo('index.html'), 1000);
+  }
+
+  init();
+</script>
+</body>
+</html>

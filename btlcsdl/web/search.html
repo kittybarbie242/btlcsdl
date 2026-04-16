@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tìm kiếm phim — PhimHay.VN</title>
+  <meta name="description" content="Tìm kiếm phim tại PhimHay.VN theo tên, thể loại, quốc gia.">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .search-page { padding-top: calc(var(--navbar-h) + 32px); min-height: 100vh; }
+    .search-header { padding: 0 48px 32px; }
+    .search-header h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 6px; }
+    .search-header p  { color: var(--text-muted); font-size: .875rem; }
+    .filter-row {
+      display: flex; gap: 16px; flex-wrap: wrap;
+      padding: 0 48px 24px; align-items: center;
+    }
+    .filter-select {
+      padding: 8px 14px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); color: var(--text-primary);
+      font-size: .8rem; outline: none; cursor: pointer; transition: var(--transition);
+    }
+    .filter-select:focus { border-color: var(--accent); }
+    .results-header {
+      padding: 0 48px 16px;
+      font-size: .875rem; color: var(--text-muted);
+    }
+    .no-result {
+      text-align: center; padding: 80px 48px;
+      color: var(--text-muted);
+    }
+    .no-result .icon { font-size: 3rem; margin-bottom: 16px; }
+    .no-result p { font-size: .9rem; }
+    @media(max-width:768px) {
+      .search-header, .filter-row, .results-header { padding-left: 20px; padding-right: 20px; }
+      .section { padding-left: 20px; padding-right: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <a class="navbar-brand" href="index.html">Phim<span>Hay</span>.VN</a>
+  <ul class="navbar-nav">
+    <li><a href="index.html"  class="nav-link">Trang chủ</a></li>
+    <li><a href="search.html" class="nav-link active">Tìm kiếm</a></li>
+  </ul>
+  <div class="navbar-actions">
+    <button class="btn-login" id="btn-login" onclick="navigateTo('login.html')">Đăng nhập</button>
+    <div class="user-menu" id="user-menu-container" style="display:none">
+       <button class="btn-primary" id="btn-user">👤 ▼</button>
+       <div class="user-dropdown-content">
+          <div class="dropdown-header">
+            <div class="dropdown-name" id="user-name-display">Name</div>
+            <div class="dropdown-role" id="user-role-display">Gói: Free</div>
+          </div>
+          <a class="dropdown-item" onclick="logout()">Đăng xuất</a>
+       </div>
+    </div>
+  </div>
+</nav>
+
+<div class="search-page">
+  <div class="search-header">
+    <h1>🔍 Tìm kiếm phim</h1>
+    <p>Khám phá kho phim hơn 1000+ bộ phim từ khắp nơi trên thế giới</p>
+  </div>
+
+  <div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="search-input" placeholder="Nhập tên phim, quốc gia..."
+           oninput="doSearch()" autocomplete="off">
+    <button style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:.8rem;"
+            onclick="clearSearch()">✕</button>
+  </div>
+
+  <div style="padding: 0 48px 16px; overflow-x: auto;">
+    <div class="genre-filter" id="genre-filter">
+      <span class="genre-tag active" data-id="" onclick="setGenre(this, '')">Tất cả</span>
+    </div>
+  </div>
+
+  <div class="filter-row">
+    <select class="filter-select" id="filter-type" onchange="doSearch()">
+      <option value="">Tất cả loại phim</option>
+      <option value="series">Phim bộ</option>
+      <option value="movie">Phim lẻ</option>
+    </select>
+    <select class="filter-select" id="filter-country" onchange="doSearch()">
+      <option value="">Tất cả quốc gia</option>
+      <option value="Hàn Quốc">Hàn Quốc</option>
+      <option value="Việt Nam">Việt Nam</option>
+      <option value="Mỹ">Mỹ</option>
+      <option value="Trung Quốc">Trung Quốc</option>
+    </select>
+    <select class="filter-select" id="filter-sort" onchange="doSearch()">
+      <option value="rating">Đánh giá cao nhất</option>
+      <option value="newest">Mới nhất</option>
+      <option value="name">Tên A-Z</option>
+    </select>
+  </div>
+
+  <div class="results-header" id="result-count"></div>
+
+  <div class="section pb-section">
+    <div class="movies-grid" id="results-grid"></div>
+    <div class="no-result" id="no-result" style="display:none">
+      <div class="icon">🎬</div>
+      <p>Không tìm thấy phim phù hợp</p>
+      <p style="margin-top:8px;font-size:.8rem">Thử từ khóa khác hoặc bỏ bộ lọc</p>
+    </div>
+  </div>
+</div>
+
+<footer class="footer" style="grid-template-columns:1fr;">
+  <div class="footer-brand"><div class="logo">PhimHay.VN</div></div>
+</footer>
+<div class="footer-bottom">© 2026 PhimHay.VN — BTL Cơ Sở Dữ Liệu</div>
+<div id="toast" class="toast"></div>
+
+<script src="js/app.js"></script>
+<script>
+  let activeGenre = '';
+
+  async function init() {
+    await DB.init();
+    updateNavUser();
+
+    // Render genres
+    const gFilter = document.getElementById('genre-filter');
+    DB.theLoai.forEach(g => {
+      gFilter.insertAdjacentHTML('beforeend', `
+        <span class="genre-tag" data-id="${g.ma_the_loai}" onclick="setGenre(this, ${g.ma_the_loai})">
+          ${g.ten_the_loai}
+        </span>`);
+    });
+
+    // Handle URL params
+    const qParam  = getParam('q');
+    const typeParam    = getParam('type');
+    const genreParam   = getParam('genre');
+    const countryParam = getParam('country');
+
+    if (qParam) document.getElementById('search-input').value = qParam;
+    if (typeParam) document.getElementById('filter-type').value = typeParam;
+    if (countryParam) {
+      const map = { han: 'Hàn Quốc', viet: 'Việt Nam', my: 'Mỹ', trung: 'Trung Quốc' };
+      const sel = document.getElementById('filter-country');
+      if (map[countryParam]) sel.value = map[countryParam];
+    }
+    if (genreParam) {
+      const tag = document.querySelector(`.genre-tag[data-id="${genreParam}"]`);
+      if (tag) setGenre(tag, parseInt(genreParam));
+    }
+
+    await doSearch();
+  }
+
+  window.setGenre = function(el, id) {
+    activeGenre = id === '' ? '' : id;
+    document.querySelectorAll('.genre-tag').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    doSearch();
+  }
+
+  window.clearSearch = function() {
+    document.getElementById('search-input').value = '';
+    doSearch();
+  }
+
+  async function doSearch() {
+    const query   = document.getElementById('search-input').value.trim();
+    const type    = document.getElementById('filter-type').value;
+    const country = document.getElementById('filter-country').value;
+    const sort    = document.getElementById('filter-sort').value;
+
+    const results = await DB.getMovies({ q: query, country: country });
+    
+    let filtered = results;
+    if (activeGenre !== '') {
+        filtered = results.filter(p => p.ten_the_loai_list.includes(
+            DB.theLoai.find(g => g.ma_the_loai == activeGenre)?.ten_the_loai
+        ));
+    }
+    if (type === 'movie')  filtered = filtered.filter(p => p.tong_so_tap === 1);
+    if (type === 'series') filtered = filtered.filter(p => p.tong_so_tap > 1);
+
+    // Sort
+    if (sort === 'rating') filtered.sort((a,b) => b.diem_tb - a.diem_tb);
+    else if (sort === 'newest') filtered.sort((a,b) => b.nam_san_xuat - a.nam_san_xuat);
+    else filtered.sort((a,b) => a.ten_phim.localeCompare(b.ten_phim, 'vi'));
+
+    renderResults(filtered, query);
+  }
+
+  function renderResults(results, query) {
+    const grid    = document.getElementById('results-grid');
+    const noRes   = document.getElementById('no-result');
+    const counter = document.getElementById('result-count');
+
+    grid.innerHTML = '';
+    if (results.length === 0) {
+      noRes.style.display = 'block'; counter.textContent = '';
+    } else {
+      noRes.style.display = 'none';
+      counter.textContent = `Tìm thấy ${results.length} bộ phim${query ? ' cho "' + query + '"' : ''}`;
+      results.forEach(p => {
+        grid.insertAdjacentHTML('beforeend', renderMovieCard(p));
+      });
+    }
+  }
+
+  function logout() {
+    sessionStorage.removeItem('currentUser');
+    DB.currentUser = null;
+    showToast('Đã đăng xuất', '👋');
+    setTimeout(() => navigateTo('index.html'), 1000);
+  }
+
+  init();
+</script>
+</body>
+</html>
