@@ -86,7 +86,7 @@ btlcsdl/
 
 ---
 
-## 🗄️ Cơ sở dữ liệu
+## Cơ sở dữ liệu
 
 ### SQLite (dùng khi chạy web)
 - Database file: `phimhay.db` — tự động tạo bởi `init_db.py`
